@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ミントファーム直売所</title>
+  <style>
+    /* 
+      ===================================
+      Design: ミントカラー & 植物系シルエット
+      ===================================
+    */
+    :root {
+      --mint-light: #e6fbef;
+      --mint-main: #98e5b6;
+      --mint-dark: #2c7a51;
+      --text-color: #334d40;
+      --bg-color: #f7fdf9;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+      color: var(--text-color);
+      background-color: var(--bg-color);
+      line-height: 1.6;
+      /* 植物系のシルエットを背景に敷く (SVGをData URIでエンコード) */
+      background-image: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 90 Q40 60 70 50 Q60 80 30 90 Z' fill='%2398e5b6' fill-opacity='0.15'/%3E%3Cpath d='M80 30 Q90 50 70 80 Q50 60 80 30 Z' fill='%2398e5b6' fill-opacity='0.1'/%3E%3C/svg%3E");
+    }
+
+    header {
+      background-color: var(--mint-light);
+      padding: 3rem 1rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 3px solid var(--mint-main);
+    }
+
+    /* ふわふわ動くアニメーション */
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0px); }
+    }
+
+    h1 {
+      color: var(--mint-dark);
+      font-size: 2.5rem;
+      letter-spacing: 0.1em;
+      position: relative;
+      z-index: 2;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    header p {
+      margin-top: 10px;
+      color: var(--mint-dark);
+      font-size: 1.1rem;
+      z-index: 2;
+      position: relative;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+
+    h2 {
+      color: var(--mint-dark);
+      text-align: center;
+      margin-bottom: 2rem;
+      font-size: 1.8rem;
+      border-bottom: 2px dashed var(--mint-main);
+      display: inline-block;
+      padding-bottom: 0.5rem;
+      width: 100%;
+    }
+
+    /* 商品一覧グリッド */
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 4rem;
+    }
+
+    .product-card {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(152, 229, 182, 0.2);
+      border: 1px solid var(--mint-light);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: default;
+    }
+
+    .product-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(152, 229, 182, 0.4);
+    }
+
+    .product-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .product-name {
+      font-weight: bold;
+      font-size: 1.2rem;
+      color: var(--mint-dark);
+    }
+
+    /* コメント掲示板セクション */
+    .comment-section {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+      border-top: 4px solid var(--mint-main);
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: var(--mint-dark);
+      font-weight: bold;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      padding: 0.8rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-family: inherit;
+      background-color: #fafdfb;
+      transition: border-color 0.3s ease;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--mint-main);
+      box-shadow: 0 0 5px rgba(152, 229, 182, 0.5);
+    }
+
+    button {
+      background-color: var(--mint-main);
+      color: var(--text-color);
+      font-weight: bold;
+      border: none;
+      padding: 0.8rem 2rem;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background-color 0.3s ease, transform 0.2s ease;
+      display: block;
+      margin: 0 auto;
+    }
+
+    button:hover {
+      background-color: #79d49e;
+      transform: scale(1.05);
+    }
+
+    #comment-list {
+      list-style: none;
+      margin-top: 2rem;
+    }
+
+    .comment-item {
+      background: var(--mint-light);
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      position: relative;
+    }
+
+    .comment-name {
+      font-weight: bold;
+      color: var(--mint-dark);
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    .comment-text {
+      color: var(--text-color);
+      white-space: pre-wrap;
+    }
+    
+    .loading-text {
+      text-align: center;
+      color: #999;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      margin-top: 2rem;
+      color: #888;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>ミントファーム直売所</h1>
+    <p>新鮮な朝採れ野菜をお届けします🌿</p>
+  </header>
+
+  <div class="container">
+    <!-- 商品一覧 -->
+    <h2>本日のラインナップ</h2>
+    <div class="products">
+      <div class="product-card">
+        <div class="product-icon">🍆</div>
+        <div class="product-name">ナス</div>
+      </div>
+      <div class="product-card">
+        <div class="product-icon">🫑</div>
+        <div class="product-name">ピーマン</div>
+      </div>
+      <div class="product-card">
+        <div class="product-icon">🌱</div>
+        <div class="product-name">枝豆</div>
+      </div>
+      <div class="product-card">
+        <div class="product-icon">🌿</div>
+        <div class="product-name">バジル</div>
+      </div>
+      <div class="product-card">
+        <div class="product-icon">🍅</div>
+        <div class="product-name">ミニトマト</div>
+      </div>
+    </div>
+
+    <!-- 掲示板セクション -->
+    <h2>お客様の声・リクエスト</h2>
+    <div class="comment-section">
+      <form id="comment-form">
+        <div class="form-group">
+          <label for="name-input">お名前（ニックネーム）</label>
+          <input type="text" id="name-input" placeholder="例：ミントさん" required>
+        </div>
+        <div class="form-group">
+          <label for="text-input">メッセージ</label>
+          <textarea id="text-input" rows="4" placeholder="例：先日のミニトマト、とても甘くて美味しかったです！" required></textarea>
+        </div>
+        <button type="submit">投稿する</button>
+      </form>
+
+      <ul id="comment-list">
+        <p class="loading-text" id="loading-msg">コメントを読み込んでいます...</p>
+        <!-- コメントがここに追加されます -->
+      </ul>
+    </div>
+  </div>
+
+  <footer>
+    &copy; 2026 Mint Farm. All rights reserved.
+  </footer>
+
+  <!-- Firebase JS SDK v10 (ES Modules) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    // ==========================================
+    // ここに自分のconfigを貼る
+    const firebaseConfig = {
+    apiKey: "AIzaSyCcnV4r2GXJQ5vFc-YWZfxkQE1Irq0tJE8",
+    authDomain: "santyoku-1b069.firebaseapp.com",
+    projectId: "santyoku-1b069",
+    storageBucket: "santyoku-1b069.firebasestorage.app",
+    messagingSenderId: "1057111893655",
+    appId: "1:1057111893655:web:42e487f3c637418f5babd2"
+};
+
+    // ==========================================
+    const firebaseConfig = {
+      // apiKey: "YOUR_API_KEY",
+      // authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      // projectId: "YOUR_PROJECT_ID",
+      // storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      // messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      // appId: "YOUR_APP_ID"
+    };
+
+    // DOM要素の取得
+    const commentForm = document.getElementById('comment-form');
+    const commentList = document.getElementById('comment-list');
+    const nameInput = document.getElementById('name-input');
+    const textInput = document.getElementById('text-input');
+    const loadingMsg = document.getElementById('loading-msg');
+
+    // Firebaseの初期化 (configが設定されている場合のみ実行)
+    let db = null;
+    if (Object.keys(firebaseConfig).length > 0 && firebaseConfig.apiKey) {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+    } else {
+      loadingMsg.textContent = "※Firebaseの設定(firebaseConfig)が行われていないため、コメント機能は停止中です。";
+    }
+
+    // コメント一覧を読み込んで表示する関数
+    async function loadComments() {
+      if (!db) return;
+
+      try {
+        // createdAt の降順（新しい順）で取得
+        const q = query(collection(db, "comments"), orderBy("createdAt", "desc"));
+        const querySnapshot = await getDocs(q);
+        
+        // 既存のリストをクリア
+        commentList.innerHTML = '';
+        
+        if (querySnapshot.empty) {
+          commentList.innerHTML = '<p class="loading-text">まだコメントはありません。</p>';
+          return;
+        }
+
+        // コメントを描画
+        querySnapshot.forEach((doc) => {
+          const data = doc.data();
+          
+          // XSS対策のため、要素を作成して textContent で文字を挿入する
+          const li = document.createElement('li');
+          li.className = 'comment-item';
+          
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'comment-name';
+          nameSpan.textContent = data.name || '名無しさん';
+          
+          const textP = document.createElement('p');
+          textP.className = 'comment-text';
+          textP.textContent = data.text || '';
+
+          li.appendChild(nameSpan);
+          li.appendChild(textP);
+          
+          commentList.appendChild(li);
+        });
+      } catch (error) {
+        console.error("コメントの取得に失敗しました:", error);
+        loadingMsg.textContent = "コメントの読み込みに失敗しました。";
+        // 複合インデックスが必要なエラーの場合など、コンソールに詳細が出ます
+      }
+    }
+
+    // フォーム送信時の処理（コメント追加）
+    commentForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      if (!db) {
+        alert("Firebaseが設定されていません。コード内のfirebaseConfigを設定してください。");
+        return;
+      }
+
+      const name = nameInput.value.trim();
+      const text = textInput.value.trim();
+
+      if (!name || !text) return;
+
+      const submitButton = commentForm.querySelector('button');
+      submitButton.disabled = true;
+      submitButton.textContent = "送信中...";
+
+      try {
+        // コメントを保存
+        await addDoc(collection(db, "comments"), {
+          name: name,
+          text: text,
+          createdAt: serverTimestamp()
+        });
+
+        // フォームをリセット
+        nameInput.value = '';
+        textInput.value = '';
+
+        // リストを再読み込み
+        await loadComments();
+      } catch (error) {
+        console.error("コメントの送信に失敗しました:", error);
+        alert("コメントの送信に失敗しました。");
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "投稿する";
+      }
+    });
+
+    // 初期ロード時にコメントを取得
+    loadComments();
+
+  </script>
+</body>
+</html>
